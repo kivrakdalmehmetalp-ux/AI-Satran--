@@ -4,414 +4,617 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI CHESS - Yapay Zeka Satranç</title>
+<title>AI CHESS | Yapay Zeka Satranç</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
-    margin:0;
-    background:#1d232d;
-    color:white;
-    font-family:Arial,sans-serif;
+:root {
+    --page: #111827;
+    --panel: #1e293b;
+    --panel2: #263449;
+    --text: #f8fafc;
+    --muted: #aab8ca;
+    --accent: #38bdf8;
+    --light-square: #eeeed2;
+    --dark-square: #769656;
+    --border: #0b1220;
 }
 
-header{
-    padding:20px;
-    text-align:center;
+* {
+    box-sizing: border-box;
 }
 
-header h1{margin:0;font-size:30px}
-header p{color:#aab8c8;font-size:12px}
-
-.container{
-    max-width:1200px;
-    margin:auto;
-    padding:15px;
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--page);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    transition: background .25s, color .25s;
 }
 
-.layout{
-    display:grid;
-    grid-template-columns:minmax(0,650px) 300px;
-    gap:25px;
-    justify-content:center;
-    align-items:start;
+body[data-theme="forest"] {
+    --page: #14251d;
+    --panel: #203b2d;
+    --panel2: #2c4b39;
+    --accent: #86efac;
+    --light-square: #e5e8cf;
+    --dark-square: #668b57;
+    --border: #102016;
+}
+
+body[data-theme="blue"] {
+    --page: #101d32;
+    --panel: #1c3150;
+    --panel2: #294568;
+    --accent: #7dd3fc;
+    --light-square: #dce8f5;
+    --dark-square: #54799f;
+    --border: #0b1729;
+}
+
+body[data-theme="purple"] {
+    --page: #21172f;
+    --panel: #342447;
+    --panel2: #46315e;
+    --accent: #d8b4fe;
+    --light-square: #eee1f5;
+    --dark-square: #9877ad;
+    --border: #170f22;
+}
+
+header {
+    text-align: center;
+    padding: 25px 15px 18px;
+}
+
+header h1 {
+    font-size: 34px;
+    margin: 0;
+    letter-spacing: 2px;
+}
+
+header h1 span {
+    color: var(--accent);
+}
+
+header p {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-top: 8px;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 15px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 650px) 320px;
+    gap: 25px;
+    justify-content: center;
+    align-items: start;
 }
 
 /* SATRANÇ TAHTASI */
-.board{
-    width:100%;
-    max-width:650px;
-    aspect-ratio:1/1;
-    display:grid;
-    grid-template-columns:repeat(8,minmax(0,1fr));
-    grid-template-rows:repeat(8,minmax(0,1fr));
-    border:5px solid #111923;
-    overflow:hidden;
+
+.board-area {
+    width: 100%;
+    max-width: 650px;
 }
 
-.square{
-    position:relative;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    width:100%;
-    height:100%;
-    min-width:0;
-    min-height:0;
-    border:0;
-    border-radius:0;
-    padding:0;
-    margin:0;
-    appearance:none;
-    cursor:pointer;
-    font-size:clamp(28px,6vw,65px);
-    overflow:hidden;
+.board-frame {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 5px;
+    background: var(--border);
+    border-radius: 5px;
+    overflow: hidden;
 }
 
-.light{background-color:#eeeed2}
-.dark{background-color:#769656}
-
-.square.selected,.square.last{
-    background-color:inherit;
+.board {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    overflow: hidden;
 }
 
-.piece{
-    position:relative;
-    z-index:2;
-    line-height:1;
-    user-select:none;
-    pointer-events:none;
+.square {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    appearance: none;
+    cursor: pointer;
+    overflow: hidden;
+    font-size: clamp(27px, 6vw, 65px);
 }
 
-.piece.white{
-    color:#fff;
-    -webkit-text-stroke:1.2px #26313b;
-    text-shadow:1px 1px 2px #101820,-1px -1px 2px #101820,2px 2px 3px #101820;
+.square.light {
+    background: var(--light-square);
 }
 
-.piece.black{
-    color:#171b20;
-    -webkit-text-stroke:.6px #000;
-    text-shadow:0 1px 2px #fff7;
+.square.dark {
+    background: var(--dark-square);
 }
 
-.dot{
-    width:22%;
-    height:22%;
-    background:#29965a99;
-    border-radius:50%;
-    position:absolute;
-    z-index:1;
-    pointer-events:none;
+/* Hamlelerde kare renkleri değişmez. */
+
+.piece {
+    position: relative;
+    z-index: 2;
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
 }
 
-.capture{
-    outline:5px solid #29965a;
-    outline-offset:-7px;
+.piece.white {
+    color: #fff;
+    -webkit-text-stroke: 1.2px #26313b;
+    text-shadow:
+        1px 1px 2px #101820,
+        -1px -1px 2px #101820,
+        2px 2px 3px #101820;
 }
 
-.coord{
-    position:absolute;
-    font-size:11px;
-    font-weight:bold;
-    pointer-events:none;
-    z-index:3;
+.piece.black {
+    color: #171b20;
+    -webkit-text-stroke: .6px #000;
+    text-shadow: 0 1px 2px #fff7;
 }
 
-.file{bottom:3px;right:4px}
-.rank{top:3px;left:4px}
-
-.light .coord{color:#769656}
-.dark .coord{color:#eeeed2}
-
-/* ANİMASYONLAR */
-.square.capture-animation{
-    animation:captureFlash .45s ease;
+.dot {
+    position: absolute;
+    z-index: 1;
+    width: 22%;
+    height: 22%;
+    background: #229b5b99;
+    border-radius: 50%;
+    pointer-events: none;
 }
 
-.square.capture-animation .piece{
-    animation:capturePiece .45s ease;
+.capture {
+    outline: 5px solid #229b5b;
+    outline-offset: -7px;
 }
 
-.square.move-animation .piece{
-    animation:movePiece .25s ease;
+.coord {
+    position: absolute;
+    z-index: 3;
+    font-size: 11px;
+    font-weight: bold;
+    pointer-events: none;
 }
 
-@keyframes captureFlash{
-    0%{filter:brightness(1)}
-    40%{filter:brightness(1.8)}
-    100%{filter:brightness(1)}
+.file {
+    bottom: 3px;
+    right: 4px;
 }
 
-@keyframes capturePiece{
-    0%{transform:scale(1);opacity:1}
-    50%{transform:scale(1.35);opacity:.8}
-    100%{transform:scale(.2);opacity:0}
+.rank {
+    top: 3px;
+    left: 4px;
 }
 
-@keyframes movePiece{
-    0%{transform:scale(.7);opacity:.5}
-    100%{transform:scale(1);opacity:1}
+.light .coord {
+    color: var(--dark-square);
+}
+
+.dark .coord {
+    color: var(--light-square);
+}
+
+/* OYUN BUTONLARI */
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.action {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.action:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.primary {
+    background: #287bc1;
+    color: white;
+}
+
+.secondary {
+    background: #dce5ef;
+    color: #172033;
+}
+
+.warning {
+    background: #a94d4d;
+    color: white;
 }
 
 /* YAN PANEL */
-.panel{
-    background:#28313e;
-    padding:20px;
-    border-radius:10px;
-    width:300px;
+
+.panel {
+    background: var(--panel);
+    border: 1px solid #ffffff12;
+    border-radius: 13px;
+    padding: 20px;
+    width: 320px;
+    min-width: 0;
 }
 
-.panel h3{
-    font-size:16px;
-    margin-top:0;
+.panel-section {
+    margin-bottom: 23px;
 }
 
-.turn{
-    color:#64dc96;
-    font-weight:bold;
+.panel-section:last-child {
+    margin-bottom: 0;
 }
 
-.status{
-    min-height:45px;
-    font-size:14px;
-    line-height:1.5;
+.panel h2 {
+    font-size: 15px;
+    margin: 0 0 14px;
+    letter-spacing: .5px;
 }
 
-.score{
-    padding:10px 0;
-    border-bottom:1px solid #ffffff22;
+.panel h2 span {
+    color: var(--accent);
 }
 
-.history{
-    height:200px;
-    overflow:auto;
-    padding:10px;
-    background:#19212b;
-    font-family:monospace;
-    font-size:13px;
-    white-space:pre-wrap;
+.turn {
+    background: var(--panel2);
+    padding: 12px;
+    border-radius: 8px;
+    color: #86efac;
+    font-weight: bold;
+    font-size: 14px;
 }
 
-/* AYARLAR */
-.settings{
-    background:#202936;
-    border:1px solid #ffffff18;
-    padding:13px;
-    border-radius:8px;
-    margin-bottom:15px;
+.status {
+    min-height: 38px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 0;
 }
 
-.setting-row{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    margin:10px 0;
-    font-size:13px;
+.setting-label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 7px;
 }
 
-select{
-    background:#354253;
-    color:white;
-    border:1px solid #536276;
-    border-radius:5px;
-    padding:8px;
-    max-width:145px;
+select {
+    width: 100%;
+    padding: 11px;
+    background: var(--panel2);
+    border: 1px solid #ffffff20;
+    border-radius: 7px;
+    color: white;
+    outline: none;
+    margin-bottom: 13px;
+    cursor: pointer;
 }
 
-input[type="checkbox"]{
-    width:18px;
-    height:18px;
-    accent-color:#367fbd;
-    cursor:pointer;
+select option {
+    background: #1e293b;
+    color: white;
 }
 
-/* SAATLER */
-.clocks{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:10px;
-    margin:15px 0;
+.score-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
 }
 
-.clock{
-    background:#19212b;
-    padding:12px 8px;
-    border-radius:8px;
-    text-align:center;
-    border:2px solid transparent;
+.score {
+    padding: 12px 8px;
+    background: var(--panel2);
+    border-radius: 8px;
+    text-align: center;
+    font-size: 12px;
 }
 
-.clock.active{
-    border-color:#64dc96;
-    background:#243c35;
+.score strong {
+    display: block;
+    font-size: 20px;
+    margin-top: 5px;
+    color: var(--accent);
 }
 
-.clock-label{
-    font-size:11px;
-    color:#aab8c8;
-    margin-bottom:5px;
+.legend {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    color: var(--muted);
+    font-size: 12px;
 }
 
-.clock-time{
-    font-size:25px;
-    font-weight:bold;
-    font-family:monospace;
-    letter-spacing:1px;
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
 }
 
-.buttons{
-    display:flex;
-    gap:10px;
-    margin-top:15px;
-    flex-wrap:wrap;
+.legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #229b5b;
 }
 
-button.action{
-    padding:12px 18px;
-    border:0;
-    border-radius:7px;
-    cursor:pointer;
-    font-weight:bold;
+.history {
+    height: 180px;
+    overflow-y: auto;
+    padding: 12px;
+    background: #111827;
+    border-radius: 8px;
+    color: #d8e2ef;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
 }
 
-.new{background:#367fbd;color:white}
-.deselect{background:#e5e9ef;color:#202833}
+.footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 25px 10px;
+}
 
 /* TERFİ PENCERESİ */
-.modal{
-    position:fixed;
-    inset:0;
-    background:#000b;
-    display:none;
-    justify-content:center;
-    align-items:center;
-    z-index:10;
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: #000b;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    padding: 15px;
 }
 
-.modal-content{
-    background:#28313e;
-    padding:25px;
-    border-radius:12px;
-    text-align:center;
-    max-width:90%;
+.modal-content {
+    background: var(--panel);
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
 }
 
-.modal-content button{
-    font-size:35px;
-    margin:5px;
-    padding:8px;
-    cursor:pointer;
+.modal-content h3 {
+    font-size: 16px;
 }
 
-/* TELEFON */
-@media(max-width:850px){
-    .layout{grid-template-columns:minmax(0,650px)}
-    .panel{width:100%}
+.modal-content button {
+    font-size: 35px;
+    margin: 5px;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 7px;
 }
 
-@media(max-width:480px){
-    .container{padding:8px}
-    .board{border-width:3px}
-    .square{font-size:clamp(24px,10vw,45px)}
-    .coord{font-size:9px}
-    .clock-time{font-size:22px}
+/* MOBİL */
+
+@media(max-width: 900px) {
+    .layout {
+        grid-template-columns: minmax(0, 650px);
+    }
+
+    .panel {
+        width: 100%;
+    }
+
+    .board-area {
+        margin: auto;
+    }
+}
+
+@media(max-width: 480px) {
+    header {
+        padding: 18px 10px;
+    }
+
+    header h1 {
+        font-size: 27px;
+    }
+
+    .container {
+        padding: 7px;
+    }
+
+    .board-frame {
+        padding: 3px;
+    }
+
+    .square {
+        font-size: clamp(23px, 10vw, 43px);
+    }
+
+    .coord {
+        font-size: 9px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+    .action {
+        flex: 1;
+        padding: 11px 8px;
+        font-size: 12px;
+    }
 }
 </style>
 </head>
 
-<body>
+<body data-theme="classic">
 
 <header>
-    <h1>♟ AI CHESS</h1>
-    <p>YAPAY ZEKA DESTEKLİ SATRANÇ</p>
+    <h1>♟ <span>AI CHESS</span></h1>
+    <p>YAPAY ZEKA DESTEKLİ SATRANÇ PLATFORMU</p>
 </header>
 
 <div class="container">
+
 <div class="layout">
 
-<div>
+<!-- SOL TARAF -->
 
-<div id="board" class="board"></div>
+<div class="board-area">
 
-<div class="buttons">
-    <button class="action new" onclick="newGame()">⟳ YENİ OYUN</button>
-    <button class="action deselect" onclick="deselect()">SEÇİMİ KALDIR</button>
+    <div class="board-frame">
+        <div id="board" class="board"></div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="action primary" onclick="newGame()">
+            ⟳ YENİ OYUN
+        </button>
+
+        <button class="action secondary" onclick="undoMove()">
+            ↶ GERİ AL
+        </button>
+
+        <button class="action secondary" onclick="deselect()">
+            SEÇİMİ KALDIR
+        </button>
+    </div>
+
 </div>
 
-</div>
+<!-- SAĞ PANEL -->
 
 <div class="panel">
 
-<h3>♟ OYUN AYARLARI</h3>
+    <div class="panel-section">
+        <h2>♟ <span>OYUN DURUMU</span></h2>
 
-<div class="settings">
+        <div id="turn" class="turn">Sıra: BEYAZ</div>
 
-    <div class="setting-row">
-        <label for="colorSelect">Oyuncu rengi</label>
-        <select id="colorSelect" onchange="changeSettings()">
-            <option value="w">Beyaz</option>
-            <option value="b">Siyah</option>
+        <p id="status" class="status">
+            Yeni oyun başladı. Hamleni yapabilirsin!
+        </p>
+    </div>
+
+    <div class="panel-section">
+        <h2>⚙ OYUN AYARLARI</h2>
+
+        <label class="setting-label" for="mode">
+            Oyun modu
+        </label>
+
+        <select id="mode" onchange="changeSettings()">
+            <option value="computer">Bilgisayara karşı</option>
+            <option value="local">İki kişi - aynı cihaz</option>
+        </select>
+
+        <label class="setting-label" for="difficulty">
+            Yapay zekâ zorluğu
+        </label>
+
+        <select id="difficulty" onchange="changeDifficulty()">
+            <option value="1">Kolay</option>
+            <option value="2" selected>Orta</option>
+            <option value="3">Zor</option>
+        </select>
+
+        <label class="setting-label" for="theme">
+            Satranç tahtası teması
+        </label>
+
+        <select id="theme" onchange="changeTheme()">
+            <option value="classic">Klasik</option>
+            <option value="forest">Orman</option>
+            <option value="blue">Mavi</option>
+            <option value="purple">Mor</option>
         </select>
     </div>
 
-    <div class="setting-row">
-        <label for="timeSelect">Saatli satranç</label>
-        <select id="timeSelect" onchange="changeSettings()">
-            <option value="3+2">3 + 2</option>
-            <option value="5+0" selected>5 + 0</option>
-            <option value="10+0">10 + 0</option>
-        </select>
+    <div class="panel-section">
+        <h2>♔ TAŞ DEĞERLERİ</h2>
+
+        <div class="score-box">
+            <div class="score">
+                BEYAZ
+                <strong id="whiteScore">39</strong>
+            </div>
+
+            <div class="score">
+                SİYAH
+                <strong id="blackScore">39</strong>
+            </div>
+        </div>
     </div>
 
-    <div class="setting-row">
-        <label for="soundToggle">Ses efektleri</label>
-        <input type="checkbox" id="soundToggle" checked>
+    <div class="panel-section">
+        <h2>🎯 HAMLE GÖSTERGELERİ</h2>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-dot"></span>
+                Gidilebilir kare
+            </div>
+
+            <div class="legend-item">
+                <span style="color:#64b5f6">●</span>
+                Son hamle bilgisi geçmişte gösterilir
+            </div>
+
+            <div class="legend-item">
+                <span style="color:#ffffff">♔</span>
+                Beyaz taşlar
+            </div>
+
+            <div class="legend-item">
+                <span style="color:#111111">♚</span>
+                Siyah taşlar
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-section">
+        <h2>📜 HAMLE GEÇMİŞİ</h2>
+        <div id="history" class="history">
+            Henüz hamle yapılmadı.
+        </div>
     </div>
 
 </div>
-
-<h3>⏱ OYUN SAATİ</h3>
-
-<div class="clocks">
-
-    <div id="whiteClock" class="clock">
-        <div class="clock-label" id="whiteLabel">BEYAZ</div>
-        <div class="clock-time" id="whiteTime">05:00</div>
-    </div>
-
-    <div id="blackClock" class="clock">
-        <div class="clock-label" id="blackLabel">SİYAH</div>
-        <div class="clock-time" id="blackTime">05:00</div>
-    </div>
-
-</div>
-
-<h3>♟ BİLGİSAYAR</h3>
-
-<div id="turn" class="turn">Sıra: SEN</div>
-
-<p id="status" class="status">Oyun başladı!</p>
-
-<h3>TAŞ DEĞERLERİ</h3>
-
-<div class="score" id="whiteScore">Beyaz: 39 puan</div>
-<div class="score" id="blackScore">Siyah: 39 puan</div>
-
-<h3 style="margin-top:25px">HAMLE GÖSTERGELERİ</h3>
-
-<p>🟢 Gidilebilir kare</p>
-<p>✨ Taş alma animasyonu</p>
-
-<h3 style="margin-top:25px">HAMLE GEÇMİŞİ</h3>
-
-<div id="history" class="history"></div>
-
 </div>
 </div>
+
+<div class="footer">
+    AI CHESS | Yapay Zekâ Destekli Satranç Oyunu
 </div>
+
+<!-- PİYON TERFİSİ -->
 
 <div id="promotionModal" class="modal">
     <div class="modal-content">
@@ -424,458 +627,366 @@ button.action{
 
 <script>
 
+/* =================================
+   OYUN DEĞİŞKENLERİ
+================================= */
+
 const game = new Chess();
 
 const boardElement = document.getElementById("board");
 
 const symbols = {
-    wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",
-    bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"
+    wk:"♔", wq:"♕", wr:"♖", wb:"♗", wn:"♘", wp:"♙",
+    bk:"♚", bq:"♛", br:"♜", bb:"♝", bn:"♞", bp:"♟"
 };
 
 const values = {
-    p:100,n:320,b:330,r:500,q:900,k:20000
+    p:100,
+    n:320,
+    b:330,
+    r:500,
+    q:900,
+    k:20000
 };
 
 let selected = null;
-let lastMove = null;
 let thinking = false;
 let finished = false;
 let gameToken = 0;
 let pendingPromotion = null;
 
-let playerColor = "w";
-let aiColor = "b";
+let AI_DEPTH = 2;
 
-let clockSettings = {
-    "3+2":{minutes:3,increment:2},
-    "5+0":{minutes:5,increment:0},
-    "10+0":{minutes:10,increment:0}
-};
+const squares = {};
 
-let clockMinutes = 5;
-let incrementSeconds = 0;
+/* =================================
+   TAHTAYI BİR KEZ OLUŞTUR
+   Hamlelerde kareler yeniden
+   oluşturulmaz. Boyut sabit kalır.
+================================= */
 
-let clocks = {w:300,b:300};
-let lastClockTick = Date.now();
-let clockInterval = null;
+function createBoard() {
 
-const AI_DEPTH = 2;
+    for(let r=0; r<8; r++) {
 
-/* SES SİSTEMİ */
-
-let audioContext = null;
-
-function playSound(type){
-
-    if(!document.getElementById("soundToggle").checked)
-        return;
-
-    try{
-
-        if(!audioContext){
-            audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        }
-
-        if(audioContext.state === "suspended")
-            audioContext.resume();
-
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-
-        oscillator.connect(gain);
-        gain.connect(audioContext.destination);
-
-        const sounds = {
-            move:{frequency:420,duration:.08},
-            capture:{frequency:220,duration:.16},
-            check:{frequency:650,duration:.22},
-            end:{frequency:160,duration:.4}
-        };
-
-        const sound = sounds[type] || sounds.move;
-
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(sound.frequency,audioContext.currentTime);
-
-        gain.gain.setValueAtTime(.15,audioContext.currentTime);
-        gain.gain.exponentialRampToValueAtTime(
-            .001,
-            audioContext.currentTime+sound.duration
-        );
-
-        oscillator.start();
-        oscillator.stop(audioContext.currentTime+sound.duration);
-
-    }catch(error){
-        console.log("Ses oynatılamadı:",error);
-    }
-}
-
-/* SAAT SİSTEMİ */
-
-function formatTime(seconds){
-
-    seconds = Math.max(0,seconds);
-
-    const minutes = Math.floor(seconds/60);
-    const remaining = Math.floor(seconds%60);
-
-    return String(minutes).padStart(2,"0")+":"+
-           String(remaining).padStart(2,"0");
-}
-
-function updateClockDisplay(){
-
-    document.getElementById("whiteTime").textContent =
-        formatTime(clocks.w);
-
-    document.getElementById("blackTime").textContent =
-        formatTime(clocks.b);
-
-    document.getElementById("whiteClock").classList.toggle(
-        "active",!finished && game.turn()==="w"
-    );
-
-    document.getElementById("blackClock").classList.toggle(
-        "active",!finished && game.turn()==="b"
-    );
-
-    document.getElementById("whiteLabel").textContent =
-        playerColor==="w" ? "BEYAZ · SEN" : "BEYAZ · BİLGİSAYAR";
-
-    document.getElementById("blackLabel").textContent =
-        playerColor==="b" ? "SİYAH · SEN" : "SİYAH · BİLGİSAYAR";
-}
-
-function finishOnTime(loser){
-
-    if(finished) return;
-
-    finished = true;
-    thinking = false;
-
-    const winner = loser==="w" ? "Siyah" : "Beyaz";
-
-    document.getElementById("status").textContent =
-        "SÜRE BİTTİ! "+winner+" kazandı.";
-
-    document.getElementById("turn").textContent = "OYUN BİTTİ";
-
-    playSound("end");
-    updateClockDisplay();
-}
-
-function updateClock(now=Date.now()){
-
-    if(finished) return;
-
-    const elapsed = (now-lastClockTick)/1000;
-
-    lastClockTick = now;
-
-    const activeColor = game.turn();
-
-    clocks[activeColor] -= elapsed;
-
-    if(clocks[activeColor]<=0){
-        clocks[activeColor]=0;
-        finishOnTime(activeColor);
-    }
-
-    updateClockDisplay();
-}
-
-function startClock(){
-
-    clearInterval(clockInterval);
-
-    lastClockTick = Date.now();
-
-    clockInterval = setInterval(()=>{
-        if(!finished){
-            updateClock();
-        }
-    },100);
-}
-
-function resetClock(){
-
-    const setting = clockSettings[document.getElementById("timeSelect").value];
-
-    clockMinutes = setting.minutes;
-    incrementSeconds = setting.increment;
-
-    clocks.w = clockMinutes*60;
-    clocks.b = clockMinutes*60;
-
-    lastClockTick = Date.now();
-
-    updateClockDisplay();
-}
-
-/* TAHTAYI OLUŞTUR */
-
-function renderBoard(animation=null){
-
-    boardElement.innerHTML="";
-
-    const moves = selected
-        ? game.moves({square:selected,verbose:true})
-        : [];
-
-    for(let r=0;r<8;r++){
-
-        for(let c=0;c<8;c++){
-
-            let fileIndex;
-            let rankNumber;
-
-            if(playerColor==="w"){
-                fileIndex=c;
-                rankNumber=8-r;
-            }else{
-                fileIndex=7-c;
-                rankNumber=r+1;
-            }
+        for(let c=0; c<8; c++) {
 
             const square =
-                String.fromCharCode(97+fileIndex)+rankNumber;
-
-            const piece = game.get(square);
+                String.fromCharCode(97+c) + (8-r);
 
             const button = document.createElement("button");
 
-            const isLight=(fileIndex+rankNumber)%2===0;
+            button.className =
+                "square " + ((r+c)%2===0 ? "light" : "dark");
 
-            button.className="square "+(isLight?"light":"dark");
+            button.dataset.square = square;
 
-            if(selected===square)
-                button.classList.add("selected");
+            button.onclick = () => squareClick(square);
 
-            if(lastMove &&
-               (lastMove.from===square || lastMove.to===square)){
-                button.classList.add("last");
-            }
+            squares[square] = button;
 
-            if(animation && animation.to===square){
+            boardElement.appendChild(button);
+        }
+    }
+}
 
-                if(animation.capture)
-                    button.classList.add("capture-animation");
-                else
-                    button.classList.add("move-animation");
-            }
+/* =================================
+   TAHTAYI GÜNCELLE
+================================= */
 
-            const possible=moves.find(m=>m.to===square);
+function renderBoard() {
 
-            if(possible){
+    const moves = selected
+        ? game.moves({square:selected, verbose:true})
+        : [];
 
-                if(piece){
+    for(let r=0; r<8; r++) {
+
+        for(let c=0; c<8; c++) {
+
+            const square =
+                String.fromCharCode(97+c) + (8-r);
+
+            const button = squares[square];
+
+            const piece = game.get(square);
+
+            // İçerik değişir, kare ve ölçüleri değişmez.
+            button.replaceChildren();
+
+            button.classList.remove("capture");
+
+            const possible = moves.find(m => m.to === square);
+
+            if(possible) {
+
+                if(piece) {
+
                     button.classList.add("capture");
-                }else{
-                    const dot=document.createElement("span");
-                    dot.className="dot";
+
+                } else {
+
+                    const dot = document.createElement("span");
+                    dot.className = "dot";
                     button.appendChild(dot);
                 }
             }
 
-            if(piece){
+            if(piece) {
 
-                const span=document.createElement("span");
+                const span = document.createElement("span");
 
-                span.className="piece "+
-                    (piece.color==="w"?"white":"black");
+                span.className = "piece " +
+                    (piece.color === "w" ? "white" : "black");
 
-                span.textContent=symbols[piece.color+piece.type];
+                span.textContent =
+                    symbols[piece.color + piece.type];
 
                 button.appendChild(span);
             }
 
-            if(r===7){
+            if(r === 7) {
 
-                const file=document.createElement("span");
-                file.className="coord file";
-                file.textContent=String.fromCharCode(97+fileIndex);
+                const file = document.createElement("span");
+
+                file.className = "coord file";
+                file.textContent = String.fromCharCode(97+c);
 
                 button.appendChild(file);
             }
 
-            if(c===0){
+            if(c === 0) {
 
-                const rank=document.createElement("span");
-                rank.className="coord rank";
-                rank.textContent=rankNumber;
+                const rank = document.createElement("span");
+
+                rank.className = "coord rank";
+                rank.textContent = 8-r;
 
                 button.appendChild(rank);
             }
-
-            button.onclick=()=>squareClick(square);
-
-            boardElement.appendChild(button);
         }
     }
 
     updateScores();
     updateHistory();
-    updateClockDisplay();
 }
 
-/* SIRADAKİ OYUNCU */
+/* =================================
+   OYUN MODU
+================================= */
 
-function updateTurnDisplay(){
-
-    if(finished) return;
-
-    const humanTurn=game.turn()===playerColor;
-
-    const turn=document.getElementById("turn");
-
-    turn.textContent=humanTurn?"Sıra: SEN":"Sıra: BİLGİSAYAR";
-
-    turn.style.color=humanTurn?"#64dc96":"#ffbe5a";
+function currentMode() {
+    return document.getElementById("mode").value;
 }
 
-/* TAŞ SEÇİMİ */
+function canHumanPlay() {
 
-function squareClick(square){
+    if(thinking || finished) return false;
 
-    if(thinking || finished || game.turn()!==playerColor)
-        return;
+    if(currentMode() === "computer") {
+        return game.turn() === "w";
+    }
 
-    const piece=game.get(square);
+    return true;
+}
 
-    if(selected){
+function changeSettings() {
 
-        const possible=game.moves({
+    newGame();
+
+    const difficulty = document.getElementById("difficulty");
+
+    difficulty.disabled = currentMode() === "local";
+
+    if(currentMode() === "local") {
+
+        document.getElementById("status").textContent =
+            "İki kişilik mod açıldı. Beyaz başlar.";
+
+    } else {
+
+        document.getElementById("status").textContent =
+            "Bilgisayara karşı yeni oyun başladı.";
+    }
+}
+
+function changeDifficulty() {
+
+    AI_DEPTH = Number(
+        document.getElementById("difficulty").value
+    );
+
+    if(currentMode() === "computer") {
+        newGame();
+    }
+}
+
+/* =================================
+   TEMA DEĞİŞTİRME
+================================= */
+
+function changeTheme() {
+
+    const theme = document.getElementById("theme").value;
+
+    document.body.dataset.theme = theme;
+}
+
+/* =================================
+   TAŞ SEÇİMİ
+================================= */
+
+function squareClick(square) {
+
+    if(!canHumanPlay()) return;
+
+    const piece = game.get(square);
+
+    if(selected) {
+
+        const possible = game.moves({
             square:selected,
             verbose:true
-        }).filter(m=>m.to===square);
+        }).filter(m => m.to === square);
 
-        if(possible.length){
+        if(possible.length) {
 
-            if(possible.some(m=>m.flags.includes("p"))){
-                showPromotion(selected,square);
+            const promotionMove =
+                possible.find(m => m.flags.includes("p"));
+
+            if(promotionMove) {
+                showPromotion(selected, square);
                 return;
             }
 
-            makeMove(selected,square);
+            makeMove(selected, square);
             return;
         }
     }
 
-    if(piece && piece.color===playerColor){
+    if(piece && piece.color === game.turn()) {
 
-        selected=square;
+        selected = square;
+
         renderBoard();
 
-        document.getElementById("status").textContent=
-            game.moves({square,verbose:true}).length
-            ?"Yasal hamleler yeşil renkle gösteriliyor."
-            :"Bu taşın yasal hamlesi yok.";
+        const legalMoves = game.moves({
+            square:square,
+            verbose:true
+        });
 
-    }else{
+        document.getElementById("status").textContent =
+            legalMoves.length
+            ? "Bu taşın yasal hamleleri gösteriliyor."
+            : "Bu taşın yasal hamlesi bulunmuyor.";
 
-        selected=null;
+    } else {
+
+        selected = null;
         renderBoard();
     }
 }
 
-/* HAMLE YAP */
+/* =================================
+   HAMLE YAPMA
+================================= */
 
-function makeMove(from,to,promotion){
+function makeMove(from, to, promotion) {
 
-    if(finished || game.turn()!==playerColor)
-        return;
-
-    updateClock();
-
-    if(finished) return;
-
-    const mover=game.turn();
-
-    const result=game.move({
+    const result = game.move({
         from:from,
         to:to,
-        promotion:promotion||"q"
+        promotion:promotion || "q"
     });
 
     if(!result) return;
 
-    clocks[mover]+=incrementSeconds;
+    selected = null;
 
-    lastMove={
-        from:result.from,
-        to:result.to
-    };
+    renderBoard();
 
-    selected=null;
-
-    const animation={
-        to:result.to,
-        capture:!!result.captured
-    };
-
-    playSound(result.captured?"capture":"move");
-
-    if(game.in_check())
-        playSound("check");
-
-    renderBoard(animation);
     updateGameStatus();
-
-    lastClockTick=Date.now();
 
     if(finished) return;
 
-    updateTurnDisplay();
+    if(currentMode() === "computer" && game.turn() === "b") {
 
-    if(game.turn()===aiColor){
-        thinking=true;
+        startComputerTurn();
+    } else {
 
-        document.getElementById("status").textContent=
-            "Bilgisayar düşünüyor...";
-
-        const token=gameToken;
-
-        setTimeout(()=>{
-            if(token===gameToken && !finished)
-                computerMove(token);
-        },450);
+        updateTurn();
     }
 }
 
-/* PİYON TERFİSİ */
+/* =================================
+   BİLGİSAYAR SIRASI
+================================= */
 
-function showPromotion(from,to){
+function startComputerTurn() {
 
-    pendingPromotion={from,to};
+    thinking = true;
 
-    const modal=document.getElementById("promotionModal");
-    const buttons=document.getElementById("promotionButtons");
+    document.getElementById("turn").textContent =
+        "Sıra: BİLGİSAYAR";
 
-    buttons.innerHTML="";
+    document.getElementById("turn").style.color =
+        "#ffbe5a";
 
-    const options=[
-        ["q","♕"],
-        ["r","♖"],
-        ["b","♗"],
-        ["n","♘"]
+    document.getElementById("status").textContent =
+        "Bilgisayar düşünüyor...";
+
+    const token = gameToken;
+
+    setTimeout(() => {
+
+        if(token === gameToken && !finished) {
+            computerMove(token);
+        }
+
+    }, 250);
+}
+
+/* =================================
+   PİYON TERFİSİ
+================================= */
+
+function showPromotion(from, to) {
+
+    pendingPromotion = {from,to};
+
+    const modal =
+        document.getElementById("promotionModal");
+
+    const buttons =
+        document.getElementById("promotionButtons");
+
+    buttons.innerHTML = "";
+
+    const color = game.turn();
+
+    const options = [
+        ["q","Vezir"],
+        ["r","Kale"],
+        ["b","Fil"],
+        ["n","At"]
     ];
 
-    options.forEach(([type,symbol])=>{
+    options.forEach(([type,name]) => {
 
-        const button=document.createElement("button");
+        const button = document.createElement("button");
 
-        const color=playerColor;
+        button.textContent = symbols[color+type];
+        button.title = name;
 
-        button.textContent=symbols[color+type]||symbol;
+        button.onclick = () => {
 
-        button.onclick=()=>{
+            const p = pendingPromotion;
 
-            const p=pendingPromotion;
+            if(!p) return;
 
-            pendingPromotion=null;
-            modal.style.display="none";
+            pendingPromotion = null;
+
+            modal.style.display = "none";
 
             makeMove(p.from,p.to,type);
         };
@@ -883,386 +994,452 @@ function showPromotion(from,to){
         buttons.appendChild(button);
     });
 
-    modal.style.display="flex";
+    modal.style.display = "flex";
 }
 
-/* TAŞ PUANLARI */
+/* =================================
+   TAŞ PUANLARI
+================================= */
 
-function updateScores(){
+function updateScores() {
 
-    let white=0;
-    let black=0;
+    let white = 0;
+    let black = 0;
 
-    const board=game.board();
+    const board = game.board();
 
-    for(let r=0;r<8;r++){
-        for(let c=0;c<8;c++){
+    for(let r=0; r<8; r++) {
 
-            const p=board[r][c];
+        for(let c=0; c<8; c++) {
+
+            const p = board[r][c];
 
             if(!p) continue;
 
-            if(p.color==="w")
-                white+=values[p.type];
-            else
-                black+=values[p.type];
+            if(p.color === "w") {
+                white += values[p.type];
+            } else {
+                black += values[p.type];
+            }
         }
     }
 
-    document.getElementById("whiteScore").textContent=
-        "Beyaz: "+white+" puan";
+    document.getElementById("whiteScore").textContent =
+        white;
 
-    document.getElementById("blackScore").textContent=
-        "Siyah: "+black+" puan";
+    document.getElementById("blackScore").textContent =
+        black;
 }
 
-/* HAMLE GEÇMİŞİ */
+/* =================================
+   HAMLE GEÇMİŞİ
+================================= */
 
-function updateHistory(){
+function updateHistory() {
 
-    const history=game.history();
+    const history = game.history();
 
-    let text="";
+    let text = "";
 
-    for(let i=0;i<history.length;i+=2){
+    for(let i=0; i<history.length; i+=2) {
 
-        text+=(Math.floor(i/2)+1)+". "+history[i];
+        text += (Math.floor(i/2)+1) + ". " + history[i];
 
-        if(history[i+1])
-            text+="   "+history[i+1];
+        if(history[i+1]) {
+            text += "    " + history[i+1];
+        }
 
-        text+="\n";
+        text += "\n";
     }
 
-    document.getElementById("history").textContent=
-        text||"Henüz hamle yapılmadı.";
+    document.getElementById("history").textContent =
+        text || "Henüz hamle yapılmadı.";
+
+    const historyElement =
+        document.getElementById("history");
+
+    historyElement.scrollTop =
+        historyElement.scrollHeight;
 }
 
-/* OYUN DURUMU */
+/* =================================
+   SIRA GÖSTERGESİ
+================================= */
 
-function updateGameStatus(){
+function updateTurn() {
 
-    const status=document.getElementById("status");
-    const turn=document.getElementById("turn");
+    const turn = document.getElementById("turn");
 
-    if(game.in_checkmate()){
-
-        finished=true;
-
-        const winner=game.turn()==="w"?"Siyah":"Beyaz";
-
-        status.textContent="ŞAH MAT! "+winner+" kazandı.";
-
-        turn.textContent="OYUN BİTTİ";
-
-        playSound("end");
-
-    }else if(game.in_draw()){
-
-        finished=true;
-
-        status.textContent="PAT veya beraberlik!";
-
-        turn.textContent="OYUN BİTTİ";
-
-        playSound("end");
-
-    }else if(game.in_check()){
-
-        status.textContent="ŞAH! Dikkatli ol.";
-
-    }else{
-
-        status.textContent="Hamleni yapabilirsin!";
+    if(finished) {
+        turn.textContent = "OYUN BİTTİ";
+        return;
     }
 
-    updateClockDisplay();
+    if(game.turn() === "w") {
+
+        turn.textContent =
+            currentMode() === "local"
+            ? "Sıra: BEYAZ"
+            : "Sıra: SEN";
+
+        turn.style.color = "#86efac";
+
+    } else {
+
+        turn.textContent =
+            currentMode() === "local"
+            ? "Sıra: SİYAH"
+            : "Sıra: BİLGİSAYAR";
+
+        turn.style.color = "#ffbe5a";
+    }
 }
 
-/* YAPAY ZEKA DEĞERLENDİRMESİ */
+/* =================================
+   ŞAH MAT VE BERABERLİK
+================================= */
 
-function evaluate(chess){
+function updateGameStatus() {
 
-    let score=0;
+    const status = document.getElementById("status");
+    const turn = document.getElementById("turn");
 
-    const board=chess.board();
+    if(game.in_checkmate()) {
 
-    for(let r=0;r<8;r++){
-        for(let c=0;c<8;c++){
+        finished = true;
 
-            const p=board[r][c];
+        if(game.turn() === "w") {
+
+            status.textContent =
+                currentMode() === "local"
+                ? "ŞAH MAT! Siyah kazandı."
+                : "ŞAH MAT! Bilgisayar kazandı.";
+
+        } else {
+
+            status.textContent =
+                currentMode() === "local"
+                ? "ŞAH MAT! Beyaz kazandı."
+                : "ŞAH MAT! Sen kazandın.";
+        }
+
+        turn.textContent = "OYUN BİTTİ";
+
+    } else if(game.in_draw()) {
+
+        finished = true;
+
+        status.textContent =
+            "Beraberlik! Oyun sona erdi.";
+
+        turn.textContent = "OYUN BİTTİ";
+
+    } else if(game.in_check()) {
+
+        status.textContent = "ŞAH! Dikkatli ol.";
+
+        updateTurn();
+
+    } else {
+
+        status.textContent = "Hamleni yapabilirsin!";
+
+        updateTurn();
+    }
+}
+
+/* =================================
+   YAPAY ZEKA DEĞERLENDİRMESİ
+================================= */
+
+function evaluate(chess) {
+
+    let score = 0;
+
+    const board = chess.board();
+
+    for(let r=0; r<8; r++) {
+
+        for(let c=0; c<8; c++) {
+
+            const p = board[r][c];
 
             if(!p) continue;
 
-            let value=values[p.type];
+            let value = values[p.type];
 
-            if(p.type!=="k"){
+            if(p.type !== "k") {
 
-                const center=
-                    3.5-Math.abs(3.5-r)+
+                const center =
+                    3.5-Math.abs(3.5-r) +
                     3.5-Math.abs(3.5-c);
 
-                value+=center*3;
+                value += center * 3;
             }
 
-            score+=p.color==="w"?value:-value;
+            score += p.color === "w"
+                ? value
+                : -value;
         }
     }
 
     return score;
 }
 
-/* MINIMAX + ALFA BETA */
+/* =================================
+   HAMLE SIRALAMA
+================================= */
 
-function minimax(chess,depth,alpha,beta,maximizing){
+function movePriority(a,b) {
 
-    if(chess.game_over()){
+    const aScore =
+        (a.captured ? values[a.captured] : 0) +
+        (a.promotion ? values[a.promotion] : 0);
 
-        if(chess.in_checkmate()){
+    const bScore =
+        (b.captured ? values[b.captured] : 0) +
+        (b.promotion ? values[b.promotion] : 0);
 
-            return chess.turn()==="w"
-                ?-100000-depth
-                :100000+depth;
+    return bScore-aScore;
+}
+
+/* =================================
+   MINIMAX + ALFA BETA
+================================= */
+
+function minimax(chess, depth, alpha, beta, maximizing) {
+
+    if(chess.game_over()) {
+
+        if(chess.in_checkmate()) {
+
+            return chess.turn() === "w"
+                ? -100000-depth
+                : 100000+depth;
         }
 
         return 0;
     }
 
-    if(depth===0)
+    if(depth === 0) {
         return evaluate(chess);
+    }
 
-    const moves=chess.moves({verbose:true});
+    const moves = chess.moves({verbose:true});
 
-    if(maximizing){
+    moves.sort(movePriority);
 
-        let best=-Infinity;
+    if(maximizing) {
 
-        for(const move of moves){
+        let best = -Infinity;
+
+        for(const move of moves) {
 
             chess.move(move);
 
-            const score=minimax(
-                chess,depth-1,alpha,beta,false
+            const score = minimax(
+                chess,
+                depth-1,
+                alpha,
+                beta,
+                false
             );
 
             chess.undo();
 
-            best=Math.max(best,score);
-            alpha=Math.max(alpha,best);
+            best = Math.max(best,score);
 
-            if(beta<=alpha) break;
+            alpha = Math.max(alpha,best);
+
+            if(beta <= alpha) break;
         }
 
         return best;
 
-    }else{
+    } else {
 
-        let best=Infinity;
+        let best = Infinity;
 
-        for(const move of moves){
+        for(const move of moves) {
 
             chess.move(move);
 
-            const score=minimax(
-                chess,depth-1,alpha,beta,true
+            const score = minimax(
+                chess,
+                depth-1,
+                alpha,
+                beta,
+                true
             );
 
             chess.undo();
 
-            best=Math.min(best,score);
-            beta=Math.min(beta,best);
+            best = Math.min(best,score);
 
-            if(beta<=alpha) break;
+            beta = Math.min(beta,best);
+
+            if(beta <= alpha) break;
         }
 
         return best;
     }
 }
 
-/* BİLGİSAYAR HAMLESİ */
+/* =================================
+   BİLGİSAYAR HAMLESİ
+================================= */
 
-function computerMove(token){
+function computerMove(token) {
 
-    if(token!==gameToken || finished) return;
+    if(token !== gameToken) return;
 
-    updateClock();
+    const moves = game.moves({verbose:true});
 
-    if(finished) return;
+    if(!moves.length) {
 
-    const aiStart=Date.now();
-
-    const moves=game.moves({verbose:true});
-
-    if(!moves.length){
-
-        thinking=false;
+        thinking = false;
         updateGameStatus();
         return;
     }
 
-    let best=null;
+    moves.sort(movePriority);
 
-    let bestScore=aiColor==="w"?-Infinity:Infinity;
+    let best = null;
+    let bestScore = Infinity;
 
-    moves.sort((a,b)=>
-        (b.captured?1:0)-(a.captured?1:0)
-    );
-
-    for(const move of moves){
+    for(const move of moves) {
 
         game.move(move);
 
-        const score=minimax(
+        const score = minimax(
             game,
             AI_DEPTH-1,
             -Infinity,
             Infinity,
-            game.turn()==="w"
+            true
         );
 
         game.undo();
 
-        if(aiColor==="w"){
+        if(score < bestScore) {
 
-            if(score>bestScore){
-                bestScore=score;
-                best=move;
-            }
-
-        }else{
-
-            if(score<bestScore){
-                bestScore=score;
-                best=move;
-            }
+            bestScore = score;
+            best = move;
         }
     }
 
-    /* Bilgisayarın düşünme süresini kendi saatinden düşür */
+    if(token !== gameToken) return;
 
-    const aiElapsed=(Date.now()-aiStart)/1000;
+    if(best) {
 
-    clocks[aiColor]-=aiElapsed;
-
-    if(clocks[aiColor]<=0){
-
-        clocks[aiColor]=0;
-        finishOnTime(aiColor);
-        thinking=false;
-        return;
-    }
-
-    if(token!==gameToken || finished) return;
-
-    if(best){
-
-        const result=game.move({
+        game.move({
             from:best.from,
             to:best.to,
-            promotion:best.promotion||"q"
-        });
-
-        lastMove={
-            from:result.from,
-            to:result.to
-        };
-
-        playSound(result.captured?"capture":"move");
-
-        if(game.in_check())
-            playSound("check");
-
-        renderBoard({
-            to:result.to,
-            capture:!!result.captured
+            promotion:best.promotion || "q"
         });
     }
 
-    thinking=false;
+    thinking = false;
 
-    lastClockTick=Date.now();
+    renderBoard();
 
     updateGameStatus();
-    updateTurnDisplay();
 
-    if(!finished){
-        document.getElementById("status").textContent=
-            "Hamleni yapabilirsin!";
+    if(!finished) {
+        updateTurn();
     }
 }
 
-/* AYARLARI DEĞİŞTİR */
+/* =================================
+   HAMLEYİ GERİ AL
+================================= */
 
-function changeSettings(){
+function undoMove() {
 
-    playerColor=document.getElementById("colorSelect").value;
+    if(thinking) {
 
-    aiColor=playerColor==="w"?"b":"w";
+        gameToken++;
+        thinking = false;
+    }
 
-    newGame();
+    if(game.history().length === 0) return;
+
+    game.undo();
+
+    // Bilgisayara karşı oynarken mümkünse
+    // bilgisayar ve oyuncunun hamlesini birlikte geri al.
+    if(currentMode() === "computer" &&
+       game.turn() === "b" &&
+       game.history().length > 0) {
+
+        game.undo();
+    }
+
+    selected = null;
+    finished = false;
+    pendingPromotion = null;
+
+    document.getElementById("promotionModal").style.display =
+        "none";
+
+    renderBoard();
+
+    document.getElementById("status").textContent =
+        "Son hamle geri alındı.";
+
+    updateGameStatus();
+    updateTurn();
 }
 
-/* YENİ OYUN */
+/* =================================
+   SEÇİMİ KALDIR
+================================= */
 
-function newGame(){
+function deselect() {
+
+    if(thinking) return;
+
+    selected = null;
+
+    renderBoard();
+
+    document.getElementById("status").textContent =
+        "Taş seçimi kaldırıldı.";
+}
+
+/* =================================
+   YENİ OYUN
+================================= */
+
+function newGame() {
 
     gameToken++;
 
     game.reset();
 
-    selected=null;
-    lastMove=null;
-    thinking=false;
-    finished=false;
-    pendingPromotion=null;
+    selected = null;
+    thinking = false;
+    finished = false;
+    pendingPromotion = null;
 
-    document.getElementById("promotionModal").style.display="none";
+    document.getElementById("promotionModal").style.display =
+        "none";
 
-    resetClock();
-
-    document.getElementById("status").textContent=
+    document.getElementById("status").textContent =
         "Yeni oyun başladı!";
 
-    updateTurnDisplay();
-
     renderBoard();
 
-    startClock();
-
-    /* Oyuncu siyahı seçtiyse bilgisayar beyaz başlar */
-
-    if(game.turn()===aiColor){
-
-        thinking=true;
-
-        document.getElementById("status").textContent=
-            "Bilgisayar oyuna başlıyor...";
-
-        const token=gameToken;
-
-        setTimeout(()=>{
-            if(token===gameToken && !finished)
-                computerMove(token);
-        },450);
-    }
+    updateTurn();
 }
 
-/* SEÇİMİ KALDIR */
+/* =================================
+   BAŞLAT
+================================= */
 
-function deselect(){
-
-    if(thinking || finished) return;
-
-    selected=null;
-    renderBoard();
-}
-
-/* BAŞLAT */
-
-playerColor=document.getElementById("colorSelect").value;
-aiColor=playerColor==="w"?"b":"w";
-
-newGame();
+createBoard();
+renderBoard();
+updateTurn();
 
 </script>
 
