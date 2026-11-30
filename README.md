@@ -1,1 +1,1 @@
-# AI-Satran-
+# AI-Satranç-
